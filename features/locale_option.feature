@@ -46,3 +46,26 @@ Scenario: With empty config file
    | us.population.italy |
    | en.countries.france.population |
    | en.population.france |
+
+Scenario: Match mixed-case source locale to lowercase exclusion config
+  Given a "en" locale file with:
+  """
+  pt-BR:
+    menu:
+      show: mostrar
+      skip: pular
+  """
+  Given a config file with:
+  """
+  Exclude:
+    - /^(?![.]menu([.]|\z))/
+  Locale:
+    pt-br:
+      Exclude:
+        - .menu.skip
+  """
+  When I run checker
+  Then the checker should returns 3 missing translations:
+    | en.menu.show |
+    | ru.menu.show |
+    | us.menu.show |
